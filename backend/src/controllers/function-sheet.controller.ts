@@ -7,10 +7,27 @@ import {
     updateFunctionSheet,
     deleteFunctionSheet,
 } from "../services/function-sheet.service";
-import { maybeCreateDistributionLogs } from "../services/distribution.service"; // 🆕 baru
-import path from "path";
-import fs from "fs";
+import { maybeCreateDistributionLogs } from "../services/distribution.service";
+import { supabase, PDF_BUCKET } from "../config/supabase"; // 🆕 baru
 
+// 🆕 Helper: upload buffer file ke Supabase Storage, kembalikan public URL-nya
+async function uploadPdfToSupabase(file: Express.Multer.File): Promise<string> {
+    const fileName = `${Date.now()}-${file.originalname.replace(/\s+/g, "_")}`;
+
+    const { error } = await supabase.storage
+        .from(PDF_BUCKET)
+        .upload(fileName, file.buffer, {
+            contentType: "application/pdf",
+            upsert: false,
+        });
+
+    if (error) {
+        throw new Error(`Gagal upload PDF ke Supabase: ${error.message}`);
+    }
+
+    const { data } = supabase.storage.from(PDF_BUCKET).getPublicUrl(fileName);
+    return data.publicUrl;
+}
 
 export async function getFunctionSheetsController(
     req: Request,
@@ -45,11 +62,13 @@ export async function createFunctionSheetController(
             notes,
         } = req.body;
 
-        // 🔄 SEBELUMNYA: pdfFile = req.file ? req.file.path : ""
-        // 🔄 SEKARANG: null kalau belum ada file (bukan string kosong)
-        const pdfFile = req.file ? req.file.path : null;
+        // 🔄 SEBELUMNYA: pdfFile = req.file ? req.file.path : null (path lokal)
+        // 🔄 SEKARANG: upload dulu ke Supabase Storage, simpan URL publiknya
+        let pdfFile: string | null = null;
+        if (req.file) {
+            pdfFile = await uploadPdfToSupabase(req.file);
+        }
 
-        // 🆕 venueId dari form bisa "" kalau belum dipilih -> jadi null, bukan string kosong
         const cleanVenueId = venueId && venueId.trim() !== "" ? venueId : null;
 
         const data = await createFunctionSheet({
@@ -63,26 +82,22 @@ export async function createFunctionSheetController(
             createdById: req.user!.id,
         });
 
-        // 🆕 Cek otomatis: kalau venue & PDF sudah lengkap sejak awal,
-        // langsung buat checklist distribusi. Kalau belum lengkap (baru
-        // "catat order cepat"), fungsi ini akan diam saja (tidak melakukan apa-apa).
         try {
             await maybeCreateDistributionLogs(data.id);
         } catch (distError) {
-            // Jangan sampai gagal generate checklist bikin seluruh request gagal.
             console.error("Gagal membuat checklist distribusi otomatis:", distError);
         }
 
         res.status(201).json({
             success: true,
             message: "Function Sheet berhasil dibuat",
-            data, // 🆕 baru: dikembalikan supaya frontend tahu id-nya
+            data,
         });
     } catch (error) {
         console.error("CREATE ERROR:", error);
         res.status(500).json({
             success: false,
-            message: "Gagal membuat Function Sheet",
+            message: error instanceof Error ? error.message : "Gagal membuat Function Sheet",
         });
     }
 }
@@ -130,10 +145,12 @@ export async function updateFunctionSheetController(
             notes,
         } = req.body;
 
-        // 🆕 Kalau ada file baru diupload saat update (misal melengkapi PDF
-        // yang tadinya kosong), pakai file baru itu. Kalau tidak ada file baru
-        // yang diupload, JANGAN timpa pdfFile yang sudah ada (biarkan tetap sama).
-        const newPdfFile = req.file ? req.file.path : undefined;
+        // 🔄 Kalau ada file PDF baru diupload, upload ke Supabase Storage dulu.
+        // Kalau tidak ada file baru, JANGAN sentuh pdfFile yang sudah ada.
+        let newPdfFile: string | undefined = undefined;
+        if (req.file) {
+            newPdfFile = await uploadPdfToSupabase(req.file);
+        }
 
         const cleanVenueId = venueId && venueId.trim() !== "" ? venueId : null;
 
@@ -148,8 +165,6 @@ export async function updateFunctionSheetController(
             createdById: req.user!.id,
         });
 
-        // 🆕 Sama seperti create: cek otomatis apakah sekarang sudah lengkap
-        // (misal baru saja melengkapi venue/PDF yang tadinya kosong).
         try {
             await maybeCreateDistributionLogs(id);
         } catch (distError) {
@@ -166,7 +181,7 @@ export async function updateFunctionSheetController(
 
         return res.status(500).json({
             success: false,
-            message: "Gagal mengupdate Function Sheet",
+            message: error instanceof Error ? error.message : "Gagal mengupdate Function Sheet",
         });
     }
 }
@@ -214,6 +229,8 @@ export function uploadFunctionSheetController(
     }
 }
 
+// 🔄 SEBELUMNYA: baca file dari disk lokal pakai fs.existsSync + res.download()
+// 🔄 SEKARANG: pdfFile sudah berupa URL publik Supabase, jadi tinggal redirect
 export async function downloadFunctionSheetController(
     req: Request<{ id: string }>,
     res: Response
@@ -230,7 +247,6 @@ export async function downloadFunctionSheetController(
             });
         }
 
-        // 🆕 PDF mungkin belum diupload (sheet masih "catatan order cepat")
         if (!functionSheet.pdfFile) {
             return res.status(400).json({
                 success: false,
@@ -238,16 +254,8 @@ export async function downloadFunctionSheetController(
             });
         }
 
-        const filePath = path.resolve(functionSheet.pdfFile);
-
-        if (!fs.existsSync(filePath)) {
-            return res.status(404).json({
-                success: false,
-                message: "File PDF tidak ditemukan",
-            });
-        }
-
-        return res.download(filePath);
+        // pdfFile sekarang adalah URL Supabase Storage, redirect browser ke sana
+        return res.redirect(functionSheet.pdfFile);
     } catch (error) {
         console.error("DOWNLOAD ERROR:", error);
 

@@ -1,31 +1,20 @@
 import multer from "multer";
-import path from "path";
 
-import fs from "fs";
-
-const storage = multer.diskStorage({
-    destination(req, file, cb) {
-        let folder = "uploads/function-sheets";
-        if (file.fieldname === "profilePicture") {
-            folder = "uploads/profiles";
-        }
-        
-        // Ensure folder exists
-        if (!fs.existsSync(folder)) {
-            fs.mkdirSync(folder, { recursive: true });
-        }
-        
-        cb(null, folder);
-    },
-
-    filename(req, file, cb) {
-        const uniqueName = Date.now() + path.extname(file.originalname);
-        cb(null, uniqueName);
-    },
-});
+// 🔄 SEBELUMNYA: multer.diskStorage() -> simpan file ke folder lokal (uploads/)
+// 🔄 SEKARANG: multer.memoryStorage() -> file ditampung di RAM sementara,
+// lalu diteruskan ke Supabase Storage di controller. Ini WAJIB karena
+// Vercel serverless tidak punya disk permanen untuk simpan file.
+const storage = multer.memoryStorage();
 
 const upload = multer({
     storage,
+    limits: { fileSize: 10 * 1024 * 1024 }, // maksimal 10MB per file
+    fileFilter: (req, file, cb) => {
+        if (file.mimetype !== "application/pdf") {
+            return cb(new Error("Hanya file PDF yang diizinkan"));
+        }
+        cb(null, true);
+    },
 });
 
 export default upload;
