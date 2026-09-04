@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Search, ChevronDown, ChevronLeft, ChevronRight, FileText, Eye, Tag } from 'lucide-react';
 import type { FunctionSheet } from '../types';
 

@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { FileText, Calendar, MapPin, Send, ArrowLeft, CheckSquare, Square } from 'lucide-react';
 import { distributionService } from '../services/distribution.service';
 import type { FunctionSheet, Department } from '../types';
-import { useEffect } from 'react';
+
 
 const DistributeSheetPage = () => {
     const navigate = useNavigate();

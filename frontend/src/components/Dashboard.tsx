@@ -1,11 +1,9 @@
-import React from 'react';
 import {
   Bell, Upload, LayoutGrid, Calendar as CalendarIcon,
-  FileText, Users, ChevronRight, MoreVertical, User,
+  FileText, Users, ChevronRight, User,
   CheckCircle, Plus, LayoutDashboard
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import DepartmentSheetsList from '../components/DepartmentSheetsList';
 
 const Dashboard = () => {
   const { user } = useAuth();
@@ -123,7 +121,7 @@ const Dashboard = () => {
       </section>
 
       {/* Recent Sheets */}
-      <section className="mb-8">
+      {/* <section className="mb-8">
         <div className="flex justify-between items-center mb-4">
           <h3 className="text-[1.2rem] font-bold text-gray-900">Recent Sheets</h3>
           {!isDepartment && (
@@ -164,7 +162,7 @@ const Dashboard = () => {
             </button>
           ))
         )}
-      </section>
+      </section> */}
 
       {/* Recent Activity */}
       <section className="mb-8">

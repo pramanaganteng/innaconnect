@@ -1,5 +1,4 @@
-import React from 'react';
-import { 
+import {
   Bell, Search, Calendar, Filter, MapPin, Tag,
   User, Building2, Briefcase, Eye, Download,
   LayoutGrid, FileText, Upload, Users, UserCircle
@@ -23,10 +22,10 @@ const Sheets = () => {
       {/* Search Bar */}
       <div className="relative flex items-center mb-4">
         <Search className="absolute left-4 text-gray-400 pointer-events-none" size={18} />
-        <input 
-          type="text" 
+        <input
+          type="text"
           className="w-full py-[0.85rem] pr-4 pl-11 border border-gray-200 rounded-[20px] text-[0.95rem] outline-none transition-all duration-200 bg-white text-gray-900 shadow-[0_2px_8px_rgba(0,0,0,0.02)] focus:border-[#5a41ef] focus:shadow-[0_0_0_3px_rgba(90,65,239,0.1)] placeholder:text-gray-400"
-          placeholder="Search function sheets..." 
+          placeholder="Search function sheets..."
         />
       </div>
 
@@ -61,7 +60,7 @@ const Sheets = () => {
             <span className="text-[0.75rem] font-semibold text-gray-600">24 Oct, 2023</span>
           </div>
           <h3 className="text-[1.1rem] font-bold text-gray-900 mb-4">Corporate Gala Dinner</h3>
-          
+
           <div className="flex flex-col gap-2.5 mb-6">
             <div className="flex items-center gap-3 text-[0.9rem] text-gray-600">
               <User size={16} className="text-[#331acc]" />
@@ -96,7 +95,7 @@ const Sheets = () => {
             <span className="text-[0.75rem] font-semibold text-gray-600">26 Oct, 2023</span>
           </div>
           <h3 className="text-[1.1rem] font-bold text-gray-900 mb-4">Tech Product Launch</h3>
-          
+
           <div className="flex flex-col gap-2.5 mb-6">
             <div className="flex items-center gap-3 text-[0.9rem] text-gray-600">
               <User size={16} className="text-[#331acc]" />
@@ -131,7 +130,7 @@ const Sheets = () => {
             <span className="text-[0.75rem] font-semibold text-gray-600">02 Nov, 2023</span>
           </div>
           <h3 className="text-[1.1rem] font-bold text-gray-900 mb-4">Medical Research Seminar</h3>
-          
+
           <div className="flex flex-col gap-2.5 mb-6">
             <div className="flex items-center gap-3 text-[0.9rem] text-gray-600">
               <User size={16} className="text-[#331acc]" />
@@ -169,14 +168,14 @@ const Sheets = () => {
           <LayoutGrid size={24} />
           <span className="text-[0.65rem] font-semibold">Home</span>
         </div>
-        
+
         <div className="relative w-[70px] flex justify-center">
           <div className="absolute -bottom-1 w-16 h-16 rounded-full bg-[#331acc] text-white flex flex-col items-center justify-center border-4 border-white shadow-[0_4px_15px_rgba(51,26,204,0.3)] gap-0.5">
             <FileText size={24} />
             <span className="text-[0.6rem] font-semibold">Sheets</span>
           </div>
         </div>
-        
+
         <div className="flex flex-col items-center gap-1 text-gray-400 cursor-pointer w-[60px]">
           <Upload size={24} />
           <span className="text-[0.65rem] font-semibold">Upload</span>

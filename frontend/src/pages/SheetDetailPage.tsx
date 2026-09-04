@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
+import type { FormEvent } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
-  ArrowLeft, Download, Trash2, Calendar, MapPin,
+  ArrowLeft, Download, Calendar, MapPin,
   User, Tag, FileText, Clock, AlertCircle, Upload, X,
   CheckCircle2, Circle, Loader2
 } from 'lucide-react';
@@ -36,11 +37,15 @@ const SheetDetailPage = () => {
   const [pdfPreviewUrl, setPdfPreviewUrl] = useState<string | null>(null);
   const [previewError, setPreviewError] = useState(false);
 
-  const loadSheet = () => {
+  const loadSheet = async () => {
     if (!id) return;
-    return functionSheetService.getById(id)
-      .then(setSheet)
-      .catch(() => setError('Function Sheet tidak ditemukan.'));
+
+    try {
+      const data = await functionSheetService.getById(id);
+      setSheet(data);
+    } catch {
+      setError('Function Sheet tidak ditemukan.');
+    }
   };
 
   const loadDistributions = (sheetId: string) => {
@@ -77,7 +82,7 @@ const SheetDetailPage = () => {
         })
         .catch(() => setPreviewError(true));
     }
-    
+
     return () => {
       if (objectUrl) {
         window.URL.revokeObjectURL(objectUrl);
@@ -97,7 +102,7 @@ const SheetDetailPage = () => {
     }
   };
 
-  const handleCompleteSubmit = async (e: React.FormEvent) => {
+  const handleCompleteSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!sheet) return;
     setCompleteError('');
@@ -359,8 +364,8 @@ const SheetDetailPage = () => {
                           onClick={() => handleToggleDelivered(dist)}
                           disabled={togglingId === dist.id}
                           className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[0.78rem] font-semibold transition-all disabled:opacity-50 ${delivered
-                              ? 'bg-green-600 text-white hover:bg-green-700'
-                              : 'bg-white text-gray-500 border border-gray-200 hover:border-[#331acc] hover:text-[#331acc]'
+                            ? 'bg-green-600 text-white hover:bg-green-700'
+                            : 'bg-white text-gray-500 border border-gray-200 hover:border-[#331acc] hover:text-[#331acc]'
                             }`}
                         >
                           {togglingId === dist.id ? (
@@ -375,8 +380,8 @@ const SheetDetailPage = () => {
                       ) : (
                         <span
                           className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[0.78rem] font-semibold ${delivered
-                              ? 'bg-green-100 text-green-700'
-                              : 'bg-gray-100 text-gray-500'
+                            ? 'bg-green-100 text-green-700'
+                            : 'bg-gray-100 text-gray-500'
                             }`}
                         >
                           {delivered ? <CheckCircle2 size={14} /> : <Circle size={14} />}

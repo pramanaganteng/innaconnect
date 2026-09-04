@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useRef } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, CalendarDays, ChevronRight as ArrowR } from 'lucide-react';
 import type { FunctionSheet } from '../types';
 

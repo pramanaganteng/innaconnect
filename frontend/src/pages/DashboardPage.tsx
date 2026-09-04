@@ -1,8 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  FileText, Calendar, TrendingUp, Users,
-  Upload, RefreshCw, Eye, ArrowRight, Clock, Download,
+  FileText, Calendar, TrendingUp,
+  Upload, Eye, ArrowRight, Clock, Download,
   X, User, MapPin, Tag, Loader2
 } from 'lucide-react';
 import { functionSheetService } from '../services/functionSheet.service';
