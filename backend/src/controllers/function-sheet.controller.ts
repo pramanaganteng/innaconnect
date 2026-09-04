@@ -79,7 +79,7 @@ export async function createFunctionSheetController(
             venueId: cleanVenueId,
             pdfFile,
             notes,
-            createdById: req.user!.id,
+            createdById: req.user!.userId,
         });
 
         try {
@@ -162,7 +162,7 @@ export async function updateFunctionSheetController(
             venueId: cleanVenueId,
             ...(newPdfFile !== undefined ? { pdfFile: newPdfFile } : {}),
             notes,
-            createdById: req.user!.id,
+            createdById: req.user!.userId,
         });
 
         try {

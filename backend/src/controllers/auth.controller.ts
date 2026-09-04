@@ -25,7 +25,7 @@ export async function loginController(req: Request, res: Response) {
 export async function profileController(req: AuthRequest, res: Response) {
   const user = await prisma.user.findUnique({
     where: {
-      id: req.user?.id,
+      id: req.user?.userId,
     },
     select: {
       id: true,

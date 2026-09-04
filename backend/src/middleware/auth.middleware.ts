@@ -4,8 +4,8 @@ import { JWT_SECRET } from "../config/jwt";
 
 export interface AuthRequest extends Request {
   user?: {
-    id: string;
-    role: string;
+    userId: string;
+    role?: string;
   };
 }
 
@@ -30,7 +30,10 @@ export function authenticateToken(
       role: string;
     };
 
-    req.user = decoded;
+    req.user = {
+      userId: decoded.id,
+      role: decoded.role,
+    };
 
     next();
   } catch {
